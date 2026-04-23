@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kavak Köy Balıkçısı — Dijital Büyüme Sunumu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-navy: #0a1628;
+            --ocean-blue: #0d2847;
+            --sea-teal: #1a6b5a;
+            --gold: #d4a853;
+            --gold-light: #f0d48a;
+            --soft-white: #f0ebe3;
+            --warm-gray: #a09c96;
+            --coral: #e85d4a;
+            --success-green: #2ecc71;
+            --danger-red: #e74c3c;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--deep-navy);
+            color: var(--soft-white);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            background: rgba(10, 22, 40, 0.85);
+            backdrop-filter: blur(20px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .nav-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .nav-dot:hover {
+            background: rgba(212, 168, 83, 0.5);
+            transform: scale(1.3);
+        }
+
+        .nav-dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 12px rgba(212, 168, 83, 0.5);
+            transform: scale(1.3);
+        }
+
+        .nav-arrows {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+        }
+
+        .nav-arrows.left { left: 24px; }
+        .nav-arrows.right { right: 24px; }
+
+        .nav-arrow-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            color: var(--gold);
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-arrow-btn:hover {
+            background: rgba(212, 168, 83, 0.2);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.3);
+        }
+
+        /* Slide counter */
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            font-size: 16px;
+            color: var(--warm-gray);
+            z-index: 1000;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        /* Slides Container */
+        .slides-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+            padding: 60px 80px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        /* Common slide elements */
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .slide-label {
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--gold);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 30px;
+            color: var(--soft-white);
+        }
+
+        .slide-title .highlight {
+            color: var(--gold);
+        }
+
+        .slide-subtitle {
+            font-size: 24px;
+            line-height: 1.6;
+            color: var(--warm-gray);
+            max-width: 750px;
+            font-weight: 300;
+        }
+
+        /* Slide 1: Cover */
+        .slide-cover {
+            background: linear-gradient(135deg, var(--deep-navy) 0%, var(--ocean-blue) 50%, #0b2e4f 100%);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-cover::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 50%, rgba(26, 107, 90, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 60%, rgba(212, 168, 83, 0.08) 0%, transparent 40%);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -20px) rotate(1deg); }
+            66% { transform: translate(-20px, 15px) rotate(-1deg); }
+        }
+
+        .cover-logo {
+            font-size: 100px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 4px 20px rgba(212, 168, 83, 0.3));
+        }
+
+        .cover-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--soft-white) 0%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cover-divider {
+            width: 80px;
+            height: 2px;
+            background: var(--gold);
+            margin: 24px auto;
+            opacity: 0.6;
+        }
+
+        .cover-subtitle {
+            font-size: 28px;
+            color: var(--warm-gray);
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .cover-by {
+            font-size: 16px;
+            color: rgba(160, 156, 150, 0.5);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 40px;
+        }
+
+        /* Slide 2: Good parts */
+        .good-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 30px;
+        }
+
+        .good-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+
+        .good-card:hover {
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(212, 168, 83, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .good-card .emoji {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .good-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--soft-white);
+        }
+
+        .good-card p {
+            font-size: 18px;
+            color: var(--warm-gray);
+            line-height: 1.5;
+        }
+
+        /* Stat highlight */
+        .stat-row {
+            display: flex;
+            gap: 32px;
+            margin-top: 24px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 54px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: var(--warm-gray);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* Slide 3: Problems */
+        .problem-list {
+            margin-top: 20px;
+        }
+
+        .problem-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            animation: slideInLeft 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .problem-item:nth-child(1) { animation-delay: 0.1s; }
+        .problem-item:nth-child(2) { animation-delay: 0.2s; }
+        .problem-item:nth-child(3) { animation-delay: 0.3s; }
+        .problem-item:nth-child(4) { animation-delay: 0.4s; }
+        .problem-item:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slide.active .problem-item {
+            opacity: 1;
+        }
+
+        .problem-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(232, 93, 74, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .problem-text h4 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--soft-white);
+        }
+
+        .problem-text p {
+            font-size: 18px;
+            color: var(--warm-gray);
+            line-height: 1.5;
+        }
+
+        .alert-box {
+            background: rgba(232, 93, 74, 0.1);
+            border: 1px solid rgba(232, 93, 74, 0.25);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-box .alert-icon {
+            font-size: 28px;
+        }
+
+        .alert-box p {
+            font-size: 18px;
+            color: #f0a099;
+            line-height: 1.5;
+        }
+
+        /* Slide 4: Customer Journey */
+        .journey-container {
+            margin-top: 30px;
+        }
+
+        .journey-path {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .journey-path.bad {
+            background: rgba(232, 93, 74, 0.08);
+            border: 1px solid rgba(232, 93, 74, 0.15);
+        }
+
+        .journey-path.good {
+            background: rgba(46, 204, 113, 0.08);
+            border: 1px solid rgba(46, 204, 113, 0.15);
+        }
+
+        .journey-step {
+            background: rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+            font-size: 17px;
+            min-width: 140px;
+        }
+
+        .journey-step .step-emoji {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .journey-arrow {
+            font-size: 24px;
+            color: var(--warm-gray);
+        }
+
+        .journey-label {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+
+        .journey-label.bad { color: var(--coral); }
+        .journey-label.good { color: var(--success-green); }
+
+        /* Slide 5: Competitors */
+        .competitor-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+        }
+
+        .competitor-table th {
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            text-align: left;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(212, 168, 83, 0.2);
+            font-weight: 600;
+        }
+
+        .competitor-table td {
+            padding: 16px 18px;
+            font-size: 17px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: var(--soft-white);
+        }
+
+        .competitor-table tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .competitor-table tr.you td {
+            background: rgba(232, 93, 74, 0.08);
+            font-weight: 600;
+        }
+
+        .badge-yes {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .badge-no {
+            background: rgba(232, 93, 74, 0.15);
+            color: #e74c3c;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        /* Slide 6 & 7: What we'll do */
+        .service-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .service-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            border-color: rgba(26, 107, 90, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .service-card .icon {
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .service-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--soft-white);
+        }
+
+        .service-card p {
+            font-size: 17px;
+            color: var(--warm-gray);
+            line-height: 1.5;
+        }
+
+        /* Slide 8: Brand Story */
+        .brand-quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-style: italic;
+            color: var(--gold-light);
+            line-height: 1.5;
+            margin: 30px 0;
+            padding-left: 30px;
+            border-left: 3px solid var(--gold);
+        }
+
+        .brand-points {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .brand-point {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 24px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .brand-point .emoji {
+            font-size: 32px;
+        }
+
+        .brand-point .text {
+            font-size: 20px;
+            color: var(--soft-white);
+        }
+
+        /* Slide 9: Benefits */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .benefit-card {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            border-color: rgba(212, 168, 83, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        .benefit-card .icon {
+            font-size: 44px;
+            margin-bottom: 16px;
+        }
+
+        .benefit-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--soft-white);
+        }
+
+        .benefit-card p {
+            font-size: 17px;
+            color: var(--warm-gray);
+            line-height: 1.5;
+        }
+
+        /* Slide 10: CTA */
+        .slide-cta {
+            text-align: center;
+            background: linear-gradient(135deg, var(--deep-navy) 0%, var(--ocean-blue) 40%, var(--sea-teal) 100%);
+        }
+
+        .cta-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 60px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--soft-white) 0%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta-text {
+            font-size: 26px;
+            color: var(--warm-gray);
+            max-width: 700px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .cta-contact {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-contact-item {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 20px;
+        }
+
+        .cta-contact-item .emoji {
+            font-size: 26px;
+        }
+
+        /* Two column layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .two-col.reverse {
+            grid-template-columns: 1.2fr 0.8fr;
+        }
+
+        /* Screenshot frame */
+        .screenshot-frame {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .screenshot-frame img {
+            width: 100%;
+            display: block;
+        }
+
+        /* Highlight text */
+        .text-gold { color: var(--gold); }
+        .text-red { color: var(--coral); }
+        .text-green { color: var(--success-green); }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.2);
+            letter-spacing: 2px;
+            z-index: 999;
+        }
+
+        .keyboard-hint kbd {
+            background: rgba(255,255,255,0.08);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <div class="nav-bar" id="navBar"></div>
+    <div class="nav-arrows left">
+        <button class="nav-arrow-btn" onclick="prevSlide()">‹</button>
+    </div>
+    <div class="nav-arrows right">
+        <button class="nav-arrow-btn" onclick="nextSlide()">›</button>
+    </div>
+    <div class="slide-counter" id="slideCounter">01 / 09</div>
+    <div class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> veya ok tuşları ile gezin</div>
+
+    <div class="slides-container">
+
+        <!-- SLIDE 1: COVER -->
+        <div class="slide slide-cover active" data-slide="0">
+            <div class="slide-content" style="position: relative; z-index: 1;">
+                <div class="cover-logo">🐟</div>
+                <h1 class="cover-title">Kavak Köy Balıkçısı</h1>
+                <div class="cover-divider"></div>
+                <p class="cover-subtitle">Daha Çok Müşteriye Nasıl Ulaşırsınız?</p>
+                <p class="cover-subtitle" style="font-size: 18px; opacity: 0.6;">Web Sitesi & Instagram Yönetimi Teklifi</p>
+                <p class="cover-by">Mon Digital  •  Nisan 2026</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: GOOD PARTS -->
+        <div class="slide" data-slide="1">
+            <div class="slide-content">
+                <div class="slide-label">Mevcut Durumunuz</div>
+                <h2 class="slide-title">Zaten <span class="highlight">Harika</span> Bir İşiniz Var</h2>
+
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-number">4.4</div>
+                        <div class="stat-label">Google puanı ⭐</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">231</div>
+                        <div class="stat-label">Google yorumu</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">1.234</div>
+                        <div class="stat-label">Instagram takipçi</div>
+                    </div>
+                </div>
+
+                <div class="good-grid">
+                    <div class="good-card">
+                        <div class="emoji">⭐</div>
+                        <h3>Müşteriler Sizi Seviyor</h3>
+                        <p>Google'da 4.4 puan, 231 olumlu yorum. Lezzetinizden herkes memnun!</p>
+                    </div>
+                    <div class="good-card">
+                        <div class="emoji">📺</div>
+                        <h3>Medyada Yeriniz Var</h3>
+                        <p>Stüdyom Sokak gibi tanınmış programlarda röportajınız yayınlandı. İlgi büyük!</p>
+                    </div>
+                    <div class="good-card">
+                        <div class="emoji">🏷️</div>
+                        <h3>Benzersiz Hikayeniz Var</h3>
+                        <p>"Kuversiz Balıkçı" — halkın sofrası konsepti çok değerli ve farklı.</p>
+                    </div>
+                    <div class="good-card">
+                        <div class="emoji">🌊</div>
+                        <h3>Eşsiz Konum</h3>
+                        <p>Anadolu Kavağı, saklı boğazın en güzel noktası. Manzaranız rakipsiz!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: PROBLEMS -->
+        <div class="slide" data-slide="2">
+            <div class="slide-content">
+                <div class="slide-label">Peki Ama...</div>
+                <h2 class="slide-title">Kaçırdığınız <span class="highlight">Fırsatlar</span></h2>
+
+                <div class="problem-list">
+                    <div class="problem-item">
+                        <div class="problem-icon">⏸️</div>
+                        <div class="problem-text">
+                            <h4>Instagram 8 Aydır Sessiz</h4>
+                            <p>Son paylaşımınız Ağustos 2025'te. Müşteriler sayfanıza bakınca "acaba kapandı mı?" diye düşünüyor.</p>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <div class="problem-icon">🌐</div>
+                        <div class="problem-text">
+                            <h4>Web Siteniz Yok</h4>
+                            <p>Google'da sizi arayan müşteriler menünüzü, fiyatlarınızı, çalışma saatlerinizi göremiyorlar.</p>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <div class="problem-icon">🔍</div>
+                        <div class="problem-text">
+                            <h4>"Kavak Balıkçı" Aratınca Siz Çıkmıyorsunuz</h4>
+                            <p>Google'da "Rumeli Kavak Balıkçı" yazınca başka restoranlar öne çıkıyor. İsminiz karışıyor!</p>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <div class="problem-icon">📱</div>
+                        <div class="problem-text">
+                            <h4>Instagram Profili Düzensiz</h4>
+                            <p>7 tane hikaye öne çıkanı var ama hepsi isimsiz. Fotoğraflar düzensiz, profesyonel görünüm zayıf.</p>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <div class="problem-icon">📞</div>
+                        <div class="problem-text">
+                            <h4>Online Rezervasyon Yok</h4>
+                            <p>Telefonla ulaşamayan müşteriler başka yere gidiyor. Kolay bir rezervasyon sistemi şart!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: CUSTOMER JOURNEY -->
+        <div class="slide" data-slide="3">
+            <div class="slide-content">
+                <div class="slide-label">Müşteri Yolculuğu</div>
+                <h2 class="slide-title">Bir Müşteri Sizi <span class="highlight">Nasıl Buluyor?</span></h2>
+                <p class="slide-subtitle" style="margin-bottom: 30px;">Telefondan "Anadolu Kavağı balık restoran" arayan birinin yolculuğu:</p>
+
+                <div class="journey-container">
+                    <div class="journey-label bad">❌ ŞİMDİKİ DURUM</div>
+                    <div class="journey-path bad">
+                        <div class="journey-step">
+                            <span class="step-emoji">🔍</span>
+                            Google'da arar
+                        </div>
+                        <div class="journey-arrow">→</div>
+                        <div class="journey-step">
+                            <span class="step-emoji">😕</span>
+                            Site yok, menü yok
+                        </div>
+                        <div class="journey-arrow">→</div>
+                        <div class="journey-step">
+                            <span class="step-emoji">📱</span>
+                            Instagram'a bakar — 8 ay önce son paylaşım
+                        </div>
+                        <div class="journey-arrow">→</div>
+                        <div class="journey-step" style="background: rgba(232, 93, 74, 0.15);">
+                            <span class="step-emoji">👋</span>
+                            <strong style="color: var(--coral);">Vazgeçer, rakibe gider</strong>
+                        </div>
+                    </div>
+
+                    <div class="journey-label good" style="margin-top: 16px;">✅ OLMASINI İSTEDİĞİMİZ DURUM</div>
+                    <div class="journey-path good">
+                        <div class="journey-step">
+                            <span class="step-emoji">🔍</span>
+                            Google'da arar
+                        </div>
+                        <div class="journey-arrow">→</div>
+                        <div class="journey-step">
+                            <span class="step-emoji">🌐</span>
+                            Güzel sitenizi görür
+                        </div>
+                        <div class="journey-arrow">→</div>
+                        <div class="journey-step">
+                            <span class="step-emoji">📋</span>
+                            Menüyü, fotoğrafları inceler
+                        </div>
+                        <div class="journey-arrow">→</div>
+                        <div class="journey-step" style="background: rgba(46, 204, 113, 0.15);">
+                            <span class="step-emoji">🎉</span>
+                            <strong style="color: var(--success-green);">Rezervasyon yapar, GELİR!</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: COMPETITORS -->
+        <div class="slide" data-slide="4">
+            <div class="slide-content">
+                <div class="slide-label">Rakip Analizi</div>
+                <h2 class="slide-title">Çevrenizdeki Rakipler <span class="highlight">Ne Yapıyor?</span></h2>
+                <p class="slide-subtitle" style="margin-bottom: 16px;">Anadolu Kavağı'ndaki diğer balık restoranları:</p>
+
+                <table class="competitor-table">
+                    <thead>
+                        <tr>
+                            <th>Restoran</th>
+                            <th>Google Puanı</th>
+                            <th>Yorum</th>
+                            <th>Web Sitesi</th>
+                            <th>Instagram</th>
+                            <th>Fiyat Aralığı</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Çapari Restaurant</td>
+                            <td>⭐ 4.9</td>
+                            <td>63</td>
+                            <td><span class="badge-yes">✓ Var</span></td>
+                            <td><span class="badge-yes">✓ Aktif</span></td>
+                            <td>₺₺₺</td>
+                        </tr>
+                        <tr>
+                            <td>Kayıkçılar Balık Restaurant</td>
+                            <td>⭐ 4.4</td>
+                            <td>398</td>
+                            <td><span class="badge-no">✗ Yok</span></td>
+                            <td><span class="badge-yes">✓ Aktif</span></td>
+                            <td>₺200-400</td>
+                        </tr>
+                        <tr>
+                            <td>Kavak Baba Restaurant</td>
+                            <td>⭐ 4.3</td>
+                            <td>1.000+</td>
+                            <td><span class="badge-yes">✓ Var</span></td>
+                            <td><span class="badge-yes">✓ Aktif</span></td>
+                            <td>₺₺₺</td>
+                        </tr>
+                        <tr>
+                            <td>Yosun Restaurant</td>
+                            <td>⭐ 4.7</td>
+                            <td>200+</td>
+                            <td><span class="badge-yes">✓ Var</span></td>
+                            <td><span class="badge-yes">✓ Aktif</span></td>
+                            <td>₺₺₺</td>
+                        </tr>
+                        <tr class="you">
+                            <td>🐟 Kavak Köy Balıkçısı (SİZ)</td>
+                            <td>⭐ 4.4</td>
+                            <td>231</td>
+                            <td><span class="badge-no">✗ YOK</span></td>
+                            <td><span class="badge-no">✗ 8 Ay Pasif</span></td>
+                            <td>Kuversiz 💪</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="alert-box" style="margin-top: 24px;">
+                    <div class="alert-icon">⚠️</div>
+                    <p>Rakiplerinizin çoğunun web sitesi ve aktif Instagram'ı var. Google'da "Kavak Balıkçı" aratıldığında isminiz karışıyor, başka yerler öne çıkıyor. Bu tabloyu değiştirmenin zamanı geldi!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: INSTAGRAM PLAN -->
+        <div class="slide" data-slide="5">
+            <div class="slide-content">
+                <div class="slide-label">Instagram Yönetimi</div>
+                <h2 class="slide-title">📱 Instagram'ınızı <span class="highlight">Canlandıracağız</span></h2>
+
+                <div class="service-grid">
+                    <div class="service-card">
+                        <div class="icon">📸</div>
+                        <h3>Profesyonel Fotoğraflar</h3>
+                        <p>Yemeklerinizin, manzaranızın ve mekanınızın ağız sulandıran fotoğrafları. İnsanlar fotoğrafa bakınca hemen gelmek isteyecek!</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">🎬</div>
+                        <h3>Kısa Video İçerikler (Reels)</h3>
+                        <p>Balık hazırlama, pişirme anları, manzara videoları. Bu tür videolar binlerce kişiye ulaşabilir.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">📅</div>
+                        <h3>Haftada 3-4 Düzenli Paylaşım</h3>
+                        <p>Artık aylarca sessiz kalma yok! Her hafta düzenli ve kaliteli içerikler paylaşılacak.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">📌</div>
+                        <h3>Öne Çıkanları Düzenleme</h3>
+                        <p>"Menü", "Manzara", "Müşteri Yorumları", "Nasıl Gelinir?" — her şey düzenli ve kolay bulunabilir.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">👥</div>
+                        <h3>Gerçek Takipçi Artışı</h3>
+                        <p>Bot değil, gerçekten İstanbul'da yaşayan, yemek seven, gelme potansiyeli olan kişiler.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">💬</div>
+                        <h3>Yorum ve Mesaj Yönetimi</h3>
+                        <p>Gelen mesajlara ve yorumlara hızlı, samimi yanıtlar. Müşteri ile bağ kurma.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: WEBSITE PLAN -->
+        <div class="slide" data-slide="6">
+            <div class="slide-content">
+                <div class="slide-label">Web Sitesi</div>
+                <h2 class="slide-title">🌐 Size Bir <span class="highlight">Web Sitesi</span> Yapacağız</h2>
+                <p class="slide-subtitle" style="margin-bottom: 30px;">Google'da arayan her müşteri sizi bulacak, menünüzü görecek, hemen rezervasyon yapabilecek.</p>
+
+                <div class="service-grid">
+                    <div class="service-card">
+                        <div class="icon">📋</div>
+                        <h3>Fotoğraflı Menü</h3>
+                        <p>Yemekleriniz fotoğraflarıyla birlikte online olacak. Müşteri daha gelmeden ağzı sulanacak!</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">📱</div>
+                        <h3>Telefondan Kolay Kullanım</h3>
+                        <p>Müşterilerin %80'i telefondan bakıyor. Site telefonda da harika görünecek.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">📍</div>
+                        <h3>Harita ve Yol Tarifi</h3>
+                        <p>Google Haritalar ile entegre. Tek tıkla "nasıl giderim?" sorusuna cevap.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">📞</div>
+                        <h3>Kolay Rezervasyon</h3>
+                        <p>WhatsApp ile tek tıkla mesaj veya basit bir form ile online rezervasyon. Telefon meşgulken bile müşteri kaybetmezsiniz.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">⭐</div>
+                        <h3>Müşteri Yorumları</h3>
+                        <p>Google'daki güzel yorumlarınız sitede de görünsün. Yeni müşteriler güven duysun.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon">🔍</div>
+                        <h3>Google'da Üst Sıralara Çıkma</h3>
+                        <p>"Anadolu Kavağı balık restoran" aratıldığında ilk sayfada çıkmanız için gerekli ayarlamalar.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: BRAND STORY -->
+        <div class="slide" data-slide="7">
+            <div class="slide-content">
+                <div class="slide-label">Marka Hikayesi</div>
+                <h2 class="slide-title">Hikayenizi <span class="highlight">Herkese</span> Anlatacağız</h2>
+
+                <div class="brand-quote">
+                    "Kuver mi? O da neymiş? Soframız halkın sofrası."
+                </div>
+
+                <p style="font-size: 17px; color: var(--warm-gray); line-height: 1.6; margin-bottom: 24px;">
+                    Bu cümle çok güçlü. İnsanlar artık samimi, hesaplı ve kaliteli yerler arıyor. 
+                    Sizin hikayeniz tam da bunu anlatıyor. Bunu doğru kullanırsak, binlerce yeni müşteriye ulaşabiliriz.
+                </p>
+
+                <div class="brand-points">
+                    <div class="brand-point">
+                        <div class="emoji">🎯</div>
+                        <div class="text"><strong>"Kuversiz Balıkçı"</strong> konseptini her yere taşıyacağız — bu sizi rakiplerinizden ayırıyor</div>
+                    </div>
+                    <div class="brand-point">
+                        <div class="emoji">📺</div>
+                        <div class="text">Stüdyom Sokak röportajı gibi anları sürekli değerlendireceğiz — medya ilgisi artacak</div>
+                    </div>
+                    <div class="brand-point">
+                        <div class="emoji">💛</div>
+                        <div class="text">Samimi, sıcak ve "halkın balıkçısı" mesajını güçlendireceğiz</div>
+                    </div>
+                    <div class="brand-point">
+                        <div class="emoji">🎥</div>
+                        <div class="text">Seri videolar: "Bugün tezgahta ne var?", mutfağın perde arkası, müşteri hikayeleri</div>
+                    </div>
+                    <div class="brand-point">
+                        <div class="emoji">🌊</div>
+                        <div class="text">"Saklı Boğaz'ın en samimi sofrası" olarak konumlanacağız</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: BENEFITS & CTA -->
+        <div class="slide slide-cta" data-slide="8">
+            <div class="slide-content" style="position: relative; z-index: 1;">
+                <div class="slide-label">Sonuç</div>
+                <h2 class="cta-title">Haydi Başlayalım!</h2>
+                <p class="cta-text">
+                    Bu güzel manzarayı, bu eşsiz lezzetleri, bu samimi sofrayı daha çok insanla buluşturmanın zamanı geldi.
+                </p>
+
+                <div class="benefits-grid" style="margin-bottom: 40px;">
+                    <div class="benefit-card">
+                        <div class="icon">📈</div>
+                        <h3>Daha Çok Müşteri</h3>
+                        <p>Sizi bulamayan insanlar artık bulacak</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="icon">✨</div>
+                        <h3>Profesyonel Görünüm</h3>
+                        <p>İlk izlenim güçlü olacak</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="icon">📱</div>
+                        <h3>Kolay Rezervasyon</h3>
+                        <p>Müşteri kaçırmak yok</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="icon">🏆</div>
+                        <h3>Rakiplerin Önüne Geçme</h3>
+                        <p>Google'da siz çıkacaksınız</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="icon">💪</div>
+                        <h3>Güçlü Marka</h3>
+                        <p>Kuversiz Balıkçı herkes tarafından bilinecek</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="icon">🌊</div>
+                        <h3>Sürekli Büyüme</h3>
+                        <p>Her ay daha çok ilgi ve müşteri</p>
+                    </div>
+                </div>
+
+                <div class="cover-divider"></div>
+                <p style="font-size: 16px; color: var(--warm-gray); margin-top: 20px; letter-spacing: 1px;">
+                    Bir sonraki adım için bizimle iletişime geçin
+                </p>
+                <p style="font-size: 14px; color: rgba(160, 156, 150, 0.5); margin-top: 24px; letter-spacing: 2px;">
+                    MON DIGITAL  •  2026
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        const slides = document.querySelectorAll('.slide');
+
+        // Create nav dots
+        const navBar = document.getElementById('navBar');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            navBar.appendChild(dot);
+        }
+
+        function updateSlideCounter() {
+            document.getElementById('slideCounter').textContent = 
+                String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+        }
+
+        function goToSlide(index) {
+            if (index === currentSlide || index < 0 || index >= totalSlides) return;
+
+            slides[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+
+            // Update dots
+            document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+
+            updateSlideCounter();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) goToSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        });
+
+        // Mouse wheel
+        let wheelLock = false;
+        document.addEventListener('wheel', (e) => {
+            if (wheelLock) return;
+            wheelLock = true;
+            
+            if (e.deltaY > 0) nextSlide();
+            else prevSlide();
+
+            setTimeout(() => { wheelLock = false; }, 800);
+        });
+
+        updateSlideCounter();
+    </script>
+</body>
+</html>
